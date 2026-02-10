@@ -305,6 +305,6 @@ class GeneratedDocument:
             return False
         params.append(doc_id)
         query = f"UPDATE generated_documents SET {', '.join(updates)}, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
-        cursor.execute(query, params)
+        cursor.execute(query, params) # [SECURITY] Use parameterized queries
         db.commit()
         return True

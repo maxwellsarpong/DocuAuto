@@ -25,7 +25,7 @@ class DocuSignIntegration:
         try:
             auth_url = f"{self.base_url}/oauth/token"
             
-            response = requests.post(
+            response = requests.post(timeout=10, 
                 auth_url,
                 data={
                     "grant_type": "password",
@@ -112,7 +112,7 @@ class DocuSignIntegration:
                 "Content-Type": "application/json"
             }
             
-            response = requests.post(
+            response = requests.post(timeout=10, 
                 f"{self.base_url}/v2.1/accounts/{{accountId}}/envelopes",
                 json=envelope_definition,
                 headers=headers
@@ -146,7 +146,7 @@ class DocuSignIntegration:
                 "Authorization": f"Bearer {self.access_token}"
             }
             
-            response = requests.get(
+            response = requests.get(timeout=10, 
                 f"{self.base_url}/v2.1/accounts/{{accountId}}/envelopes/{envelope_id}",
                 headers=headers
             )
