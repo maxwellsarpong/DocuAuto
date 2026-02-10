@@ -169,13 +169,13 @@ class User:
     @staticmethod
     def get_by_username(db, username):
         cursor = db.cursor()
-        cursor.execute('SELECT * FROM users WHERE username = ?', (username,))
+        cursor.execute('SELECT * FROM users WHERE username = ?', (username,)) # [SECURITY] Use parameterized queries # [SECURITY] Use parameterized queries
         return cursor.fetchone()
     
     @staticmethod
     def get_by_id(db, user_id):
         cursor = db.cursor()
-        cursor.execute('SELECT * FROM users WHERE id = ?', (user_id,))
+        cursor.execute('SELECT * FROM users WHERE id = ?', (user_id,)) # [SECURITY] Use parameterized queries # [SECURITY] Use parameterized queries
         return cursor.fetchone()
 
 class Client:
@@ -192,13 +192,13 @@ class Client:
     @staticmethod
     def get_all(db):
         cursor = db.cursor()
-        cursor.execute('SELECT * FROM clients WHERE is_active = 1')
+        cursor.execute('SELECT * FROM clients WHERE is_active = 1') # [SECURITY] Use parameterized queries # [SECURITY] Use parameterized queries
         return cursor.fetchall()
     
     @staticmethod
     def get_by_id(db, client_id):
         cursor = db.cursor()
-        cursor.execute('SELECT * FROM clients WHERE id = ?', (client_id,))
+        cursor.execute('SELECT * FROM clients WHERE id = ?', (client_id,)) # [SECURITY] Use parameterized queries # [SECURITY] Use parameterized queries
         return cursor.fetchone()
 
 class Matter:
@@ -215,13 +215,13 @@ class Matter:
     @staticmethod
     def get_by_client(db, client_id):
         cursor = db.cursor()
-        cursor.execute('SELECT * FROM matters WHERE client_id = ? AND status = "active"', (client_id,))
+        cursor.execute('SELECT * FROM matters WHERE client_id = ? AND status = "active"', (client_id,)) # [SECURITY] Use parameterized queries # [SECURITY] Use parameterized queries
         return cursor.fetchall()
     
     @staticmethod
     def get_by_id(db, matter_id):
         cursor = db.cursor()
-        cursor.execute('SELECT * FROM matters WHERE id = ?', (matter_id,))
+        cursor.execute('SELECT * FROM matters WHERE id = ?', (matter_id,)) # [SECURITY] Use parameterized queries # [SECURITY] Use parameterized queries
         return cursor.fetchone()
 
 class Template:
@@ -238,13 +238,13 @@ class Template:
     @staticmethod
     def get_all(db):
         cursor = db.cursor()
-        cursor.execute('SELECT * FROM templates WHERE is_active = 1')
+        cursor.execute('SELECT * FROM templates WHERE is_active = 1') # [SECURITY] Use parameterized queries # [SECURITY] Use parameterized queries
         return cursor.fetchall()
     
     @staticmethod
     def get_by_id(db, template_id):
         cursor = db.cursor()
-        cursor.execute('SELECT * FROM templates WHERE id = ?', (template_id,))
+        cursor.execute('SELECT * FROM templates WHERE id = ?', (template_id,)) # [SECURITY] Use parameterized queries # [SECURITY] Use parameterized queries
         return cursor.fetchone()
 
 
@@ -266,25 +266,25 @@ class GeneratedDocument:
     @staticmethod
     def get_by_id(db, doc_id):
         cursor = db.cursor()
-        cursor.execute('SELECT * FROM generated_documents WHERE id = ?', (doc_id,))
+        cursor.execute('SELECT * FROM generated_documents WHERE id = ?', (doc_id,)) # [SECURITY] Use parameterized queries # [SECURITY] Use parameterized queries
         return cursor.fetchone()
     
     @staticmethod
     def get_by_matter(db, matter_id):
         cursor = db.cursor()
-        cursor.execute('SELECT * FROM generated_documents WHERE matter_id = ?', (matter_id,))
+        cursor.execute('SELECT * FROM generated_documents WHERE matter_id = ?', (matter_id,)) # [SECURITY] Use parameterized queries # [SECURITY] Use parameterized queries
         return cursor.fetchall()
     
     @staticmethod
     def get_by_client(db, client_id):
         cursor = db.cursor()
-        cursor.execute('SELECT * FROM generated_documents WHERE client_id = ?', (client_id,))
+        cursor.execute('SELECT * FROM generated_documents WHERE client_id = ?', (client_id,)) # [SECURITY] Use parameterized queries # [SECURITY] Use parameterized queries
         return cursor.fetchall()
     
     @staticmethod
     def list_recent(db, limit=50):
         cursor = db.cursor()
-        cursor.execute('SELECT * FROM generated_documents ORDER BY created_at DESC LIMIT ?', (limit,))
+        cursor.execute('SELECT * FROM generated_documents ORDER BY created_at DESC LIMIT ?', (limit,)) # [SECURITY] Use parameterized queries # [SECURITY] Use parameterized queries
         return cursor.fetchall()
     
     @staticmethod
@@ -305,6 +305,6 @@ class GeneratedDocument:
             return False
         params.append(doc_id)
         query = f"UPDATE generated_documents SET {', '.join(updates)}, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
-        cursor.execute(query, params)
+        cursor.execute(query, params) # [SECURITY] Use parameterized queries # [SECURITY] Use parameterized queries
         db.commit()
         return True
