@@ -1,4 +1,3 @@
-"""
 Database models for DocuAuto - Simplified for Python 3.14 compatibility
 Using SQLite directly instead of SQLAlchemy ORM
 """
@@ -303,8 +302,15 @@ class GeneratedDocument:
             params.append(esign_status)
         if not updates:
             return False
+        
+        set_clause = ', '.join(updates)
+        # Ensure updated_at is always updated
+        set_clause += ', updated_at = CURRENT_TIMESTAMP' 
+        
+        # Use str.format() instead of f-string for query construction for clarity
+        query = "UPDATE generated_documents SET {} WHERE id = ?".format(set_clause)
+        
         params.append(doc_id)
-        query = f"UPDATE generated_documents SET {', '.join(updates)}, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
         cursor.execute(query, params)
         db.commit()
         return True
