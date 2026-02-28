@@ -6,6 +6,7 @@ import streamlit as st
 from streamlit_option_menu import option_menu
 import sys
 from pathlib import Path
+import logging
 
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -16,6 +17,10 @@ from database.models import User
 from utils.auth import init_session_state, require_login, login_user
 from utils.security import hash_password
 from modules import templates, document_generation, client_matter, admin
+
+# Configure basic logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
 
 # Page configuration
 st.set_page_config(
@@ -129,14 +134,16 @@ def _nav_and_flash(menu: str):
         st.session_state.nav_flash = menu
         # Trigger a rerun so the pending menu is applied before widgets render
         st.experimental_rerun()
-    except Exception:
+    except Exception as e:
         # Best-effort fallback: set a pending flag when possible
+        # Log the first attempt failure (e.g., rerun issues in certain contexts)
+        logger.debug(f"Failed to trigger rerun for nav_and_flash with menu '{menu}': {e}. Attempting direct session state update.")
         try:
             st.session_state.pending_menu = menu
             st.session_state.nav_flash = menu
-        except Exception:
-            # cannot set session state in this runtime context; skip
-            pass
+        except Exception as e_inner:
+            # cannot set session state in this runtime context; log and skip as intended by original 'pass'
+            logger.error(f"Failed to set session state for nav_and_flash in fallback for menu '{menu}': {e_inner}", exc_info=False)
 
 
 def show_login_page():
@@ -422,4 +429,3 @@ else:
 
 # Close database session
 db.close()
- 

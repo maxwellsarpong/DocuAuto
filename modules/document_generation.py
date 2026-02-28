@@ -1,4 +1,3 @@
-"""
 Document Generation Module
 """
 import streamlit as st
@@ -222,9 +221,12 @@ def generate_document_workflow(db):
                                         st.success("Document sent for signature")
                                     else:
                                         st.error(f"Failed to send for signature: {result.get('error')}")
-                    except Exception:
-                        # DocuSign not configured or error occurred
-                        pass
+                        else:
+                            st.info("DocuSign integration is not enabled in settings.")
+                    except Exception as e:
+                        # DocuSign integration module might be missing, or other runtime errors occurred.
+                        st.warning(f"DocuSign e-signature functionality is currently unavailable due to an internal error. Please contact support if this persists. (Error: {e})")
+                        log_action(db, st.session_state.user_id, action="docusign_integration_error", description=f"DocuSign integration failed during document generation: {e}", changes={"error_details": str(e)})
 
 
 def view_generated_documents(db):

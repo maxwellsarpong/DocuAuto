@@ -34,7 +34,8 @@ class DocuSignIntegration:
                     "username": username,
                     "password": password,
                     "scope": "signature impersonation"
-                }
+                },
+                timeout=10
             )
             
             if response.status_code == 200:
@@ -115,7 +116,8 @@ class DocuSignIntegration:
             response = requests.post(
                 f"{self.base_url}/v2.1/accounts/{{accountId}}/envelopes",
                 json=envelope_definition,
-                headers=headers
+                headers=headers,
+                timeout=10
             )
             
             if response.status_code == 201:
@@ -148,7 +150,8 @@ class DocuSignIntegration:
             
             response = requests.get(
                 f"{self.base_url}/v2.1/accounts/{{accountId}}/envelopes/{envelope_id}",
-                headers=headers
+                headers=headers,
+                timeout=10
             )
             
             if response.status_code == 200:
