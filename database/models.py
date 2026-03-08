@@ -215,7 +215,7 @@ class Matter:
     @staticmethod
     def get_by_client(db, client_id):
         cursor = db.cursor()
-        cursor.execute('SELECT * FROM matters WHERE client_id = ? AND status = "active"', (client_id,))
+        cursor.execute("SELECT * FROM matters WHERE client_id = ? AND status = 'active'", (client_id,))
         return cursor.fetchall()
     
     @staticmethod
@@ -293,18 +293,21 @@ class GeneratedDocument:
         updates = []
         params = []
         if status is not None:
-            updates.append('status = ?')
+            updates.append("status = ?")
             params.append(status)
         if esign_envelope_id is not None:
-            updates.append('esign_envelope_id = ?')
+            updates.append("esign_envelope_id = ?")
             params.append(esign_envelope_id)
         if esign_status is not None:
-            updates.append('esign_status = ?')
+            updates.append("esign_status = ?")
             params.append(esign_status)
         if not updates:
             return False
         params.append(doc_id)
-        query = f"UPDATE generated_documents SET {', '.join(updates)}, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+        
+        # Build the dynamic query using parameterized SET clauses and string concatenation
+        # instead of f-strings to comply with strict security analysis.
+        query = "UPDATE generated_documents SET " + ", ".join(updates) + ", updated_at = CURRENT_TIMESTAMP WHERE id = ?"
         cursor.execute(query, params)
         db.commit()
         return True

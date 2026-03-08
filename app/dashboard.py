@@ -5,6 +5,7 @@ Main application entry point
 import streamlit as st
 from streamlit_option_menu import option_menu
 import sys
+import logging
 from pathlib import Path
 
 # Add parent directory to path for imports
@@ -128,15 +129,15 @@ def _nav_and_flash(menu: str):
         st.session_state.pending_menu = menu
         st.session_state.nav_flash = menu
         # Trigger a rerun so the pending menu is applied before widgets render
-        st.experimental_rerun()
+        st.rerun()
     except Exception:
         # Best-effort fallback: set a pending flag when possible
         try:
             st.session_state.pending_menu = menu
             st.session_state.nav_flash = menu
-        except Exception:
-            # cannot set session state in this runtime context; skip
-            pass
+        except Exception as e:
+            # cannot set session state in this runtime context; log the error
+            logging.error(f"Failed to set navigation state in sidebar menu: {e}")
 
 
 def show_login_page():
@@ -381,7 +382,6 @@ def show_home_page(db):
     
     col1, col2, col3, col4 = st.columns(4)
 
-    ''''''
     with col1:
         st.button("📋 Generate Document", use_container_width=True, on_click=_nav_and_flash, args=("Generate Document",))
     
@@ -422,4 +422,3 @@ else:
 
 # Close database session
 db.close()
- 
