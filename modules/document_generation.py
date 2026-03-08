@@ -2,12 +2,13 @@
 Document Generation Module
 """
 import streamlit as st
-from database.models import Template, Matter, GeneratedDocument, Client
+from database.models import Template, Matter, GeneratedDocument, Client, User
 from utils.document_generator import generate_document_from_template, add_signature_blocks
 from utils.audit import log_action
 from config.settings import GENERATED_DIR, FIRM_NAME, FIRM_ADDRESS, FIRM_PHONE, FIRM_EMAIL
 from datetime import datetime
 import os
+import logging
 
 
 def generate_document_workflow(db):
@@ -222,9 +223,9 @@ def generate_document_workflow(db):
                                         st.success("Document sent for signature")
                                     else:
                                         st.error(f"Failed to send for signature: {result.get('error')}")
-                    except Exception:
+                    except Exception as e:
                         # DocuSign not configured or error occurred
-                        pass
+                        logging.error(f"DocuSign integration error: {e}")
 
 
 def view_generated_documents(db):
