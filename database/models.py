@@ -215,7 +215,7 @@ class Matter:
     @staticmethod
     def get_by_client(db, client_id):
         cursor = db.cursor()
-        cursor.execute('SELECT * FROM matters WHERE client_id = ? AND status = "active"', (client_id,))
+        cursor.execute("SELECT * FROM matters WHERE client_id = ? AND status = 'active'", (client_id,))
         return cursor.fetchall()
     
     @staticmethod
@@ -290,21 +290,17 @@ class GeneratedDocument:
     @staticmethod
     def update_status(db, doc_id, status=None, esign_envelope_id=None, esign_status=None):
         cursor = db.cursor()
-        updates = []
-        params = []
-        if status is not None:
-            updates.append('status = ?')
-            params.append(status)
-        if esign_envelope_id is not None:
-            updates.append('esign_envelope_id = ?')
-            params.append(esign_envelope_id)
-        if esign_status is not None:
-            updates.append('esign_status = ?')
-            params.append(esign_status)
-        if not updates:
+        if status is None and esign_envelope_id is None and esign_status is None:
             return False
-        params.append(doc_id)
-        query = f"UPDATE generated_documents SET {', '.join(updates)}, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
-        cursor.execute(query, params)
+            
+        cursor.execute('''
+            UPDATE generated_documents 
+            SET status = COALESCE(?, status), 
+                esign_envelope_id = COALESCE(?, esign_envelope_id), 
+                esign_status = COALESCE(?, esign_status), 
+                updated_at = CURRENT_TIMESTAMP 
+            WHERE id = ?
+        ''', (status, esign_envelope_id, esign_status, doc_id))
+        
         db.commit()
-        return True
+        return cursor.rowcount > 0"""

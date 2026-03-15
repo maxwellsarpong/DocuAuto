@@ -2,7 +2,7 @@
 Document Generation Module
 """
 import streamlit as st
-from database.models import Template, Matter, GeneratedDocument, Client
+from database.models import Template, Matter, GeneratedDocument, Client, User
 from utils.document_generator import generate_document_from_template, add_signature_blocks
 from utils.audit import log_action
 from config.settings import GENERATED_DIR, FIRM_NAME, FIRM_ADDRESS, FIRM_PHONE, FIRM_EMAIL
@@ -224,7 +224,7 @@ def generate_document_workflow(db):
                                         st.error(f"Failed to send for signature: {result.get('error')}")
                     except Exception:
                         # DocuSign not configured or error occurred
-                        pass
+                        st.info("DocuSign integration features are currently unavailable.")
 
 
 def view_generated_documents(db):

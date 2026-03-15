@@ -5,6 +5,7 @@ Main application entry point
 import streamlit as st
 from streamlit_option_menu import option_menu
 import sys
+import logging
 from pathlib import Path
 
 # Add parent directory to path for imports
@@ -128,15 +129,15 @@ def _nav_and_flash(menu: str):
         st.session_state.pending_menu = menu
         st.session_state.nav_flash = menu
         # Trigger a rerun so the pending menu is applied before widgets render
-        st.experimental_rerun()
+        st.rerun()
     except Exception:
         # Best-effort fallback: set a pending flag when possible
         try:
             st.session_state.pending_menu = menu
             st.session_state.nav_flash = menu
-        except Exception:
-            # cannot set session state in this runtime context; skip
-            pass
+        except Exception as e:
+            # cannot set session state in this runtime context; log error
+            logging.debug(f"Could not set pending navigation menu: {e}")
 
 
 def show_login_page():
@@ -422,4 +423,3 @@ else:
 
 # Close database session
 db.close()
- 
